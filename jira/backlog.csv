@@ -1,0 +1,127 @@
+"Issue ID","Issue Type","Summary","Description","Priority","Story Points","Labels","Parent ID","Sprint"
+"E1","Epic","Identity","Accounts, login, roles and profiles. Service: Identity.","High","","identity","",""
+"E2","Epic","Events","Organizers create and manage events and seat capacity. Service: Event.","High","","event","",""
+"E3","Epic","Booking","Students book and cancel tickets. Service: Booking.","High","","booking","",""
+"E4","Epic","Notifications and Reports","Kafka-driven notifications and dynamic reports. Service: Notification and Reports.","High","","notification,reports","",""
+"E5","Epic","Platform","Repo, CI/CD, Azure, monitoring, testing and documentation.","High","","platform","",""
+"ID-1","Story","Register an account","As a student I want to register with my email and password so that I can book tickets.
+
+Acceptance criteria:
+- Given a new email and a password of 8+ characters, when I register, then an account with role Student is created and I get a token (201).
+- Given an email that already exists (any letter case), when I register, then I get 409 and no second account is created.
+- Given an invalid email or a password under 8 characters, when I register, then I get 400 with a message.
+- The password is stored hashed (BCrypt), never as plain text.
+- A user.registered event is published (logged in week 1, Kafka in week 3).","High","5","identity,api","E1","Sprint 1"
+"ID-2","Story","Log in and get a token","As a registered user I want to log in so that I can use protected features.
+
+Acceptance criteria:
+- Given correct credentials, when I log in, then I get a JWT containing my id (sub), email and role, valid for 60 minutes (200).
+- Given a wrong password or an unknown email, when I log in, then I get 401 with the same message for both.
+- Given an expired or tampered token, when I call a protected endpoint, then I get 401.","High","3","identity,api","E1","Sprint 1"
+"ID-3","Story","Admin changes a user's role","As an admin I want to promote a student to Organizer so that they can create events.
+
+Acceptance criteria:
+- Given I am an Admin, when I set a user's role to Student, Organizer or Admin, then the role is saved and the user's next login token has the new role.
+- Given I am not an Admin, when I try to change a role, then I get 403.
+- Given a role value that does not exist, when I submit it, then I get 400.
+- Given an unknown user id, then I get 404.","Medium","3","identity,api","E1","Sprint 1"
+"ID-4","Story","Update my profile","As a user I want to edit my name so that my bookings and reports show the right name.
+
+Acceptance criteria:
+- Given I am logged in, when I send a new full name (max 100 characters), then it is saved and returned (200).
+- Given I am not logged in, then I get 401.
+- I cannot change my email or role through this endpoint.","Low","2","identity,api","E1","Sprint 1"
+"EV-1","Story","Organizer creates an event","As an organizer I want to create an event with date, venue and capacity so that students can book it.
+
+Acceptance criteria:
+- Given I am an Organizer, when I submit title, description, venue, start time (in the future) and capacity (1 to 10000), then the event is created with status Published (201).
+- Given I am a Student, then I get 403.
+- Given a start time in the past or capacity of 0, then I get 400.
+- An event.created message is published to Kafka.","High","5","event,api","E2","Sprint 2"
+"EV-2","Story","Organizer edits or cancels an event","As an organizer I want to change or cancel my event so that details stay correct.
+
+Acceptance criteria:
+- Given I own the event, when I edit title, venue, time or capacity, then it is saved.
+- Given I lower capacity below the number of seats already booked, then I get 400.
+- Given I cancel an event, then its status becomes Cancelled and an event.cancelled message is published.
+- Given I am not the owner (and not an Admin), then I get 403.","High","5","event,api","E2","Sprint 2"
+"EV-3","Story","Student browses and searches events","As a student I want to search upcoming events so that I can find something to attend.
+
+Acceptance criteria:
+- Given published events exist, when I open the list, then I see upcoming events sorted by start time, 10 per page.
+- Given I type a keyword, then results match title or venue (case-insensitive).
+- Given I filter by date range, then only events in that range show.
+- Cancelled events are not listed.","High","5","event,api,frontend","E2","Sprint 2"
+"EV-4","Story","Organizer sees remaining seats","As an organizer I want to see how many seats are left so that I know how popular my event is.
+
+Acceptance criteria:
+- Given bookings exist, then remaining seats = capacity minus confirmed bookings.
+- Given a booking is made or cancelled, then the remaining seats update within 5 seconds (via Kafka).
+- The event page shows capacity, booked and remaining seats.","Medium","3","event,kafka","E2","Sprint 3"
+"BK-1","Story","Book a ticket","As a student I want to book a ticket so that I have a seat.
+
+Acceptance criteria:
+- Given I am logged in and the event has seats, when I book, then a booking with status Confirmed is created (201).
+- Given I already have a confirmed booking for the event, then I get 409.
+- Given the event is cancelled or already started, then I get 400.
+- A booking.created message with bookingId, eventId and userId is published to Kafka.","High","5","booking,api","E3","Sprint 2"
+"BK-2","Story","Cancel my booking","As a student I want to cancel a booking so that someone else can take the seat.
+
+Acceptance criteria:
+- Given I own a confirmed booking for an event that has not started, when I cancel, then status becomes Cancelled.
+- Given I cancel, then a booking.cancelled message is published and the seat is released.
+- Given the booking belongs to someone else, then I get 403.
+- Given the booking is already cancelled, then I get 409.","High","3","booking,api","E3","Sprint 2"
+"BK-3","Story","View my bookings","As a student I want to see my bookings so that I know what I am attending.
+
+Acceptance criteria:
+- Given I am logged in, when I open My Bookings, then I see only my bookings, newest first, with event title, date and status.
+- Given I have none, then I see an empty-state message.","Medium","2","booking,api,frontend","E3","Sprint 2"
+"BK-4","Story","Block booking when the event is full","As an organizer I want bookings to stop at capacity so that the venue is never overbooked.
+
+Acceptance criteria:
+- Given confirmed bookings equal capacity, when a student books, then they get 409 'Event is full'.
+- Given two students book the last seat at the same moment, then exactly one succeeds (no overbooking).
+- Given a cancellation frees a seat, then the next booking succeeds.","High","5","booking,api","E3","Sprint 2"
+"NR-1","Story","Get a confirmation when I book","As a student I want a confirmation so that I know my booking worked.
+
+Acceptance criteria:
+- Given a booking.created message arrives, then a notification 'Booking confirmed' is stored for that user.
+- Given the same message arrives twice, then only one notification exists (idempotent).
+- Given the Notification service was down, when it restarts, then it processes the messages it missed.
+- I can see my notifications in the app, newest first.","High","5","notification,kafka","E4","Sprint 3"
+"NR-2","Story","Get notified when an event is cancelled","As a student I want to know if an event is cancelled so that I do not travel for nothing.
+
+Acceptance criteria:
+- Given an event.cancelled message arrives, then every user with a confirmed booking gets a notification.
+- Given a message cannot be processed after 3 tries, then it is moved to the dead-letter topic.","Medium","3","notification,kafka","E4","Sprint 3"
+"NR-3","Story","Generate a bookings report with filters","As an organizer I want a report of bookings so that I can see attendance trends.
+
+Acceptance criteria:
+- Given I choose a date range, event and status (all optional), then the report shows matching bookings.
+- Given I choose group by Day or Event, then the table shows counts per group.
+- The report also shows as a chart in the frontend.
+- An Organizer sees only their own events; an Admin sees all.
+- A report with 10,000 rows returns in under 2 seconds.","High","8","reports,frontend","E4","Sprint 3"
+"NR-4","Story","Export a report as CSV","As an organizer I want to download a report so that I can share it.
+
+Acceptance criteria:
+- Given a report is shown, when I click Export, then I download a .csv with the same filters applied.
+- CSV has a header row, UTF-8 encoding, and opens correctly in Excel.","Medium","2","reports,frontend","E4","Sprint 3"
+"PL-1","Task","Create GitHub repo with branch strategy","main (deployed), develop (integration), feature/CP-n-name branches. README with setup steps.
+
+Done when: repo exists, Jira linked, README explains how to run locally.","High","2","devops","E5","Sprint 1"
+"PL-2","Task","Docker Compose skeleton","Postgres per service, Kafka (KRaft), Kafka UI, Identity API.
+
+Done when: 'docker compose up' starts everything and Swagger opens.","High","3","devops","E5","Sprint 1"
+"PL-3","Task","Write SRS and backlog","SRS document, 16 user stories with acceptance criteria, Jira board.","High","3","ba","E5","Sprint 1"
+"PL-4","Task","Basic CI: build and test on pull requests","GitHub Actions runs restore, build and unit tests on PRs to develop and main.","Medium","2","devops","E5","Sprint 1"
+"PL-5","Task","API gateway (YARP) routing to all services","Single entry point, routes /api/auth, /api/events, /api/bookings, /api/reports.","High","3","devops","E5","Sprint 2"
+"PL-6","Task","React frontend: login, events, my bookings","Vite + React app calling the gateway; JWT stored and sent on requests.","High","8","frontend","E5","Sprint 2"
+"PL-7","Task","Kafka producers, consumers, DLQ and idempotency","Confluent.Kafka in Booking, Event, Notification and Reports; processed-event table; dead-letter topics.","High","8","kafka","E5","Sprint 3"
+"PL-8","Task","CD pipeline to Azure VM","On merge to main: build and push images, deploy over SSH, smoke-test /health.","High","5","devops","E5","Sprint 3"
+"PL-9","Task","Prometheus and Grafana dashboards and alerts","prometheus-net in every service, Kafka exporter, dashboard JSON in repo, 2 alerts.","High","5","devops,monitoring","E5","Sprint 3"
+"PL-10","Task","Unit tests and code coverage report","xUnit for all services, coverlet report uploaded by CI, target 70%+.","High","5","qa","E5","Sprint 4"
+"PL-11","Task","Playwright end-to-end tests","Register, login, create event, book, cancel, report export.","High","5","qa","E5","Sprint 4"
+"PL-12","Task","JMeter performance tests","Login, list events, booking spike, report query; results in docs.","High","5","qa","E5","Sprint 4"
+"PL-13","Task","Documentation pack","Architecture diagram, API docs (Swagger), test report, README, stand-up log.","Medium","3","docs","E5","Sprint 4"

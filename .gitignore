@@ -1,0 +1,25 @@
+## .NET
+bin/
+obj/
+*.user
+*.suo
+.vs/
+TestResults/
+coverage/
+*.log
+
+## Node / React
+node_modules/
+dist/
+build/
+.vite/
+
+## Secrets and local config
+.env
+*.pfx
+appsettings.Production.json
+
+## IDEs / OS
+.idea/
+.vscode/
+.DS_Store

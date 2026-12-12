@@ -1,0 +1,110 @@
+# CampusPass local stack.   Start:  docker compose up -d --build
+#
+#   Identity API + Swagger   http://localhost:5001/swagger
+#   Kafka UI                 http://localhost:8090
+#   Postgres (per service)   localhost:5433 identity | 5434 event | 5435 booking | 5436 notification
+#
+# Week 2 adds event-api, booking-api, notification-api and the gateway.
+# Week 3 adds Prometheus and Grafana.
+
+name: campuspass
+
+x-postgres: &postgres
+  image: postgres:16-alpine
+  restart: unless-stopped
+  healthcheck:
+    test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+    interval: 5s
+    timeout: 3s
+    retries: 10
+
+services:
+  # ---------------- Databases: one per service ----------------
+  identity-db:
+    <<: *postgres
+    environment:
+      POSTGRES_DB: identity
+      POSTGRES_USER: ${DB_USER:-campuspass}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-campuspass_dev}
+    ports: ["5433:5432"]
+    volumes: [identity-data:/var/lib/postgresql/data]
+
+  event-db:
+    <<: *postgres
+    environment:
+      POSTGRES_DB: events
+      POSTGRES_USER: ${DB_USER:-campuspass}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-campuspass_dev}
+    ports: ["5434:5432"]
+    volumes: [event-data:/var/lib/postgresql/data]
+
+  booking-db:
+    <<: *postgres
+    environment:
+      POSTGRES_DB: bookings
+      POSTGRES_USER: ${DB_USER:-campuspass}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-campuspass_dev}
+    ports: ["5435:5432"]
+    volumes: [booking-data:/var/lib/postgresql/data]
+
+  notification-db:
+    <<: *postgres
+    environment:
+      POSTGRES_DB: notifications
+      POSTGRES_USER: ${DB_USER:-campuspass}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-campuspass_dev}
+    ports: ["5436:5432"]
+    volumes: [notification-data:/var/lib/postgresql/data]
+
+  # ---------------- Kafka (KRaft mode, no Zookeeper) ----------------
+  kafka:
+    image: apache/kafka:3.8.0
+    restart: unless-stopped
+    ports: ["29092:29092"] # for apps running on your machine (outside Docker)
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093,PLAINTEXT_HOST://:29092
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092,PLAINTEXT_HOST://localhost:29092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+    volumes: [kafka-data:/var/lib/kafka/data]
+
+  kafka-ui:
+    image: provectuslabs/kafka-ui:latest
+    restart: unless-stopped
+    depends_on: [kafka]
+    ports: ["8090:8080"]
+    environment:
+      KAFKA_CLUSTERS_0_NAME: local
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:9092
+
+  # ---------------- Services ----------------
+  identity-api:
+    build:
+      context: .
+      dockerfile: services/identity/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      identity-db:
+        condition: service_healthy
+    ports: ["5001:8080"]
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
+      ConnectionStrings__IdentityDb: Host=identity-db;Port=5432;Database=identity;Username=${DB_USER:-campuspass};Password=${DB_PASSWORD:-campuspass_dev}
+      Jwt__Secret: ${JWT_SECRET:-dev-only-secret-change-me-at-least-32-chars!!}
+      Admin__Email: ${ADMIN_EMAIL:-admin@campuspass.local}
+      Admin__Password: ${ADMIN_PASSWORD:-Admin#12345}
+
+volumes:
+  identity-data:
+  event-data:
+  booking-data:
+  notification-data:
+  kafka-data:

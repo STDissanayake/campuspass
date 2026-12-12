@@ -1,0 +1,37 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "services", "services", "{82AF4E55-57D4-4E10-9009-E488DC909940}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "identity", "identity", "{1E3FE61A-2258-4BFF-AD82-94A2AAB89501}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Identity.Api", "services\identity\Identity.Api\Identity.Api.csproj", "{DF36CA02-6005-4603-BAF8-70C2BD6E4436}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Identity.Tests", "services\identity\Identity.Tests\Identity.Tests.csproj", "{98D4763D-61CF-4002-9660-80004432E949}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{DF36CA02-6005-4603-BAF8-70C2BD6E4436}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{DF36CA02-6005-4603-BAF8-70C2BD6E4436}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{DF36CA02-6005-4603-BAF8-70C2BD6E4436}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{DF36CA02-6005-4603-BAF8-70C2BD6E4436}.Release|Any CPU.Build.0 = Release|Any CPU
+		{98D4763D-61CF-4002-9660-80004432E949}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{98D4763D-61CF-4002-9660-80004432E949}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{98D4763D-61CF-4002-9660-80004432E949}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{98D4763D-61CF-4002-9660-80004432E949}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{1E3FE61A-2258-4BFF-AD82-94A2AAB89501} = {82AF4E55-57D4-4E10-9009-E488DC909940}
+		{DF36CA02-6005-4603-BAF8-70C2BD6E4436} = {1E3FE61A-2258-4BFF-AD82-94A2AAB89501}
+		{98D4763D-61CF-4002-9660-80004432E949} = {1E3FE61A-2258-4BFF-AD82-94A2AAB89501}
+	EndGlobalSection
+EndGlobal
