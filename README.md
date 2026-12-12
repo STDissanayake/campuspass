@@ -2,7 +2,7 @@
 
 Campus event ticketing built as four microservices: Identity, Event, Booking, and Notification and Reports.
 
-![CI](https://github.com/YOUR-USER/campuspass/actions/workflows/ci.yml/badge.svg)
+![CI](https://github.com/STDissanayake/campuspass/actions/workflows/ci.yml/badge.svg)
 
 ## Status
 | Service | State |
