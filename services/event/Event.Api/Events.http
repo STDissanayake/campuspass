@@ -1,0 +1,42 @@
+@baseUrl = http://localhost:5002
+@token = paste-a-valid-campuspass-jwt
+@eventId = 00000000-0000-0000-0000-000000000000
+
+### Search upcoming published events
+GET {{baseUrl}}/api/events?q=festival&page=1&pageSize=10
+Authorization: Bearer {{token}}
+
+### Get an event, including remaining seats
+GET {{baseUrl}}/api/events/{{eventId}}
+Authorization: Bearer {{token}}
+
+### Create an event (Organizer or Admin)
+POST {{baseUrl}}/api/events
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "title": "Campus Festival",
+  "description": "Annual campus festival",
+  "venue": "Main Hall",
+  "startsAt": "2030-06-01T10:00:00Z",
+  "capacity": 500
+}
+
+### Update an event (owner or Admin)
+PUT {{baseUrl}}/api/events/{{eventId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "title": "Campus Festival",
+  "description": "Updated annual campus festival",
+  "venue": "Main Auditorium",
+  "startsAt": "2030-06-01T10:00:00Z",
+  "capacity": 600
+}
+
+### Cancel an event (owner or Admin)
+POST {{baseUrl}}/api/events/{{eventId}}/cancel
+Authorization: Bearer {{token}}
+

@@ -7,8 +7,8 @@ on:
     branches: [develop, main]
 
 jobs:
-  identity:
-    name: Identity service (build + test)
+  solution:
+    name: CampusPass solution (build + test)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -18,14 +18,14 @@ jobs:
           dotnet-version: 8.0.x
 
       - name: Restore
-        run: dotnet restore services/identity/Identity.Tests/Identity.Tests.csproj
+        run: dotnet restore CampusPass.sln
 
       - name: Build
-        run: dotnet build services/identity/Identity.Tests/Identity.Tests.csproj --no-restore -c Release
+        run: dotnet build CampusPass.sln --no-restore -c Release
 
       - name: Test with coverage
         run: >
-          dotnet test services/identity/Identity.Tests/Identity.Tests.csproj
+          dotnet test CampusPass.sln
           --no-build -c Release
           --collect:"XPlat Code Coverage"
           --results-directory ./TestResults
@@ -33,7 +33,7 @@ jobs:
       - name: Upload coverage
         uses: actions/upload-artifact@v4
         with:
-          name: identity-coverage
+          name: campuspass-coverage
           path: TestResults/**/coverage.cobertura.xml
 
   compose-config:
