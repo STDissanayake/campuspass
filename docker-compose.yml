@@ -4,7 +4,7 @@
 #   Kafka UI                 http://localhost:8090
 #   Postgres (per service)   localhost:5433 identity | 5434 event | 5435 booking | 5436 notification
 #
-# Week 2 adds event-api, booking-api, notification-api and the gateway.
+# Week 2 adds booking-api, notification-api and the gateway.
 # Week 3 adds Prometheus and Grafana.
 
 name: campuspass
@@ -101,6 +101,20 @@ services:
       Jwt__Secret: ${JWT_SECRET:-dev-only-secret-change-me-at-least-32-chars!!}
       Admin__Email: ${ADMIN_EMAIL:-admin@campuspass.local}
       Admin__Password: ${ADMIN_PASSWORD:-Admin#12345}
+
+  event-api:
+    build:
+      context: .
+      dockerfile: services/event/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      event-db:
+        condition: service_healthy
+    ports: ["5002:8080"]
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
+      ConnectionStrings__EventDb: Host=event-db;Port=5432;Database=events;Username=${DB_USER:-campuspass};Password=${DB_PASSWORD:-campuspass_dev}
+      Jwt__Secret: ${JWT_SECRET:-dev-only-secret-change-me-at-least-32-chars!!}
 
 volumes:
   identity-data:
