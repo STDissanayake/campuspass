@@ -25,6 +25,8 @@ docker compose up -d --build
 | What | URL |
 |---|---|
 | Identity API + Swagger | http://localhost:5001/swagger |
+| Event API + Swagger | http://localhost:5002/swagger |
+| Booking API + Swagger | http://localhost:5003/swagger |
 | Kafka UI | http://localhost:8090 |
 
 A seeded admin exists: `admin@campuspass.local` / `Admin#12345` (change it in `.env`).
@@ -37,7 +39,7 @@ A seeded admin exists: `admin@campuspass.local` / `Admin#12345` (change it in `.
 
 ### Run the tests
 ```bash
-dotnet test services/identity/Identity.Tests
+dotnet test CampusPass.sln
 ```
 
 ### Run the Identity API without Docker
@@ -46,10 +48,19 @@ docker compose up -d identity-db
 dotnet run --project services/identity/Identity.Api
 ```
 
+### Run the Event API without Docker
+```bash
+docker compose up -d event-db
+dotnet run --project services/event/Event.Api
+```
+
 ## Repo layout
 ```
 services/identity/      Identity API + tests + Dockerfile
+services/event/         Event API + tests + Dockerfile
+services/booking/       Booking API + tests + Dockerfile
 docs/                   SRS, stand-up log
+git push -u origin HEAD
 jira/backlog.csv        Epics, stories with acceptance criteria, tasks
 .github/workflows/      CI (CD comes in Sprint 3)
 docker-compose.yml      Databases, Kafka, Kafka UI, services
