@@ -1,0 +1,22 @@
+@baseUrl = http://localhost:5003
+@token = paste-a-valid-campuspass-jwt
+@bookingId = 00000000-0000-0000-0000-000000000000
+@eventId = 00000000-0000-0000-0000-000000000001
+
+### List my bookings
+GET {{baseUrl}}/api/bookings/me
+Authorization: Bearer {{token}}
+
+### Create a booking
+POST {{baseUrl}}/api/bookings
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "eventId": "{{eventId}}"
+}
+
+### Cancel my booking
+POST {{baseUrl}}/api/bookings/{{bookingId}}/cancel
+Authorization: Bearer {{token}}
+
